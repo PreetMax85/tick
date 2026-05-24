@@ -1,0 +1,166 @@
+import { useState } from 'react'
+import { CaretUp, CaretDown } from '@phosphor-icons/react'
+
+const presets = [
+  { label: '1m', ms: 60000 },
+  { label: '3m', ms: 180000 },
+  { label: '5m', ms: 300000 },
+  { label: '10m', ms: 600000 },
+  { label: '15m', ms: 900000 },
+  { label: '30m', ms: 1800000 },
+  { label: '45m', ms: 2700000 },
+  { label: '60m', ms: 3600000 },
+]
+
+const inputModes = [
+  { key: 'presets', label: 'Presets' },
+  { key: 'input', label: 'Input' },
+  { key: 'picker', label: 'Picker' },
+]
+
+export default function TimerInput({ onSetDuration }) {
+  const [mode, setMode] = useState('presets')
+  const [hh, setHh] = useState(0)
+  const [mm, setMm] = useState(1)
+  const [ss, setSs] = useState(0)
+
+  const handlePreset = (ms) => {
+    onSetDuration(ms)
+    const h = Math.floor(ms / 3600000)
+    const m = Math.floor((ms % 3600000) / 60000)
+    const s = Math.floor((ms % 60000) / 1000)
+    setHh(h)
+    setMm(m)
+    setSs(s)
+  }
+
+  const handleInputSubmit = (h, m, s) => {
+    const total = h * 3600000 + m * 60000 + s * 1000
+    if (total > 0) {
+      onSetDuration(total)
+    }
+  }
+
+  const adjust = (value, delta, min, max) => {
+    let next = value + delta
+    if (next < min) next = max
+    if (next > max) next = min
+    return next
+  }
+
+  const updateAndSubmit = (h, m, s) => {
+    setHh(h)
+    setMm(m)
+    setSs(s)
+    handleInputSubmit(h, m, s)
+  }
+
+  return (
+    <div className="w-full max-w-xs">
+      <div className="mb-3 flex rounded-lg border border-mono-200 p-0.5 dark:border-mono-700">
+        {inputModes.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setMode(key)}
+            className={`flex-1 cursor-pointer rounded-md py-1.5 text-xs font-medium transition-all ${
+              mode === key
+                ? 'bg-mono-900 text-mono-0 dark:bg-mono-0 dark:text-mono-900'
+                : 'text-mono-500 hover:text-mono-700 dark:text-mono-400 dark:hover:text-mono-200'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'presets' && (
+        <div className="grid grid-cols-4 gap-2">
+          {presets.map(({ label, ms }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => handlePreset(ms)}
+              className="cursor-pointer rounded-lg border border-mono-200 px-3 py-2 text-sm font-medium text-mono-700 transition-all hover:border-mono-400 hover:text-mono-900 active:scale-[0.97] dark:border-mono-700 dark:text-mono-300 dark:hover:border-mono-500 dark:hover:text-mono-100"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {mode === 'input' && (
+        <div className="flex items-center justify-center gap-2">
+          <input
+            type="number"
+            min={0}
+            max={99}
+            value={hh}
+            onChange={(e) => updateAndSubmit(Number(e.target.value) || 0, mm, ss)}
+            className="w-16 rounded-lg border border-mono-200 bg-transparent px-3 py-2 text-center text-lg font-mono font-light text-mono-800 outline-none transition-all focus:border-mono-900 dark:border-mono-700 dark:text-mono-200 dark:focus:border-mono-400"
+            placeholder="00"
+          />
+          <span className="text-lg text-mono-400 dark:text-mono-500">h</span>
+          <input
+            type="number"
+            min={0}
+            max={59}
+            value={mm}
+            onChange={(e) => updateAndSubmit(hh, Number(e.target.value) || 0, ss)}
+            className="w-16 rounded-lg border border-mono-200 bg-transparent px-3 py-2 text-center text-lg font-mono font-light text-mono-800 outline-none transition-all focus:border-mono-900 dark:border-mono-700 dark:text-mono-200 dark:focus:border-mono-400"
+            placeholder="00"
+          />
+          <span className="text-lg text-mono-400 dark:text-mono-500">m</span>
+          <input
+            type="number"
+            min={0}
+            max={59}
+            value={ss}
+            onChange={(e) => updateAndSubmit(hh, mm, Number(e.target.value) || 0)}
+            className="w-16 rounded-lg border border-mono-200 bg-transparent px-3 py-2 text-center text-lg font-mono font-light text-mono-800 outline-none transition-all focus:border-mono-900 dark:border-mono-700 dark:text-mono-200 dark:focus:border-mono-400"
+            placeholder="00"
+          />
+          <span className="text-lg text-mono-400 dark:text-mono-500">s</span>
+        </div>
+      )}
+
+      {mode === 'picker' && (
+        <div className="flex items-center justify-center gap-3">
+          <PickerColumn value={hh} min={0} max={99} label="h" onChange={(v) => updateAndSubmit(v, mm, ss)} />
+          <PickerColumn value={mm} min={0} max={59} label="m" onChange={(v) => updateAndSubmit(hh, v, ss)} />
+          <PickerColumn value={ss} min={0} max={59} label="s" onChange={(v) => updateAndSubmit(hh, mm, v)} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function PickerColumn({ value, min, max, label, onChange }) {
+  const handleUp = () => onChange((value + 1 > max ? min : value + 1))
+  const handleDown = () => onChange((value - 1 < min ? max : value - 1))
+
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <button
+        type="button"
+        onClick={handleUp}
+        className="cursor-pointer rounded-md p-1 text-mono-400 transition-colors hover:bg-mono-100 hover:text-mono-700 dark:hover:bg-mono-800 dark:hover:text-mono-300"
+      >
+        <CaretUp size={20} weight="bold" />
+      </button>
+      <div className="flex flex-col items-center">
+        <span className="w-14 rounded-lg border border-mono-200 bg-transparent py-1.5 text-center text-xl font-mono font-light text-mono-800 dark:border-mono-700 dark:text-mono-200">
+          {String(value).padStart(2, '0')}
+        </span>
+        <span className="mt-0.5 text-xs text-mono-400 dark:text-mono-500">{label}</span>
+      </div>
+      <button
+        type="button"
+        onClick={handleDown}
+        className="cursor-pointer rounded-md p-1 text-mono-400 transition-colors hover:bg-mono-100 hover:text-mono-700 dark:hover:bg-mono-800 dark:hover:text-mono-300"
+      >
+        <CaretDown size={20} weight="bold" />
+      </button>
+    </div>
+  )
+}
