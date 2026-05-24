@@ -41,13 +41,6 @@ export default function TimerInput({ onSetDuration }) {
     }
   }
 
-  const adjust = (value, delta, min, max) => {
-    let next = value + delta
-    if (next < min) next = max
-    if (next > max) next = min
-    return next
-  }
-
   const updateAndSubmit = (h, m, s) => {
     setHh(h)
     setMm(m)
@@ -57,15 +50,15 @@ export default function TimerInput({ onSetDuration }) {
 
   return (
     <div className="w-full max-w-xs">
-      <div className="mb-3 flex rounded-lg border border-mono-200 p-0.5 dark:border-mono-700">
+      <div className="mb-4 flex rounded-lg border border-mono-300 bg-mono-100 p-0.5 dark:border-mono-600 dark:bg-mono-800">
         {inputModes.map(({ key, label }) => (
           <button
             key={key}
             type="button"
             onClick={() => setMode(key)}
-            className={`flex-1 cursor-pointer rounded-md py-1.5 text-xs font-medium transition-all ${
+            className={`flex-1 cursor-pointer select-none rounded-md py-2 text-xs font-medium tracking-wide transition-all duration-200 ${
               mode === key
-                ? 'bg-mono-900 text-mono-0 dark:bg-mono-0 dark:text-mono-900'
+                ? 'bg-mono-0 text-mono-900 shadow-sm ring-1 ring-mono-200/50 dark:bg-mono-600 dark:text-mono-0 dark:ring-mono-500/30'
                 : 'text-mono-500 hover:text-mono-700 dark:text-mono-400 dark:hover:text-mono-200'
             }`}
           >
@@ -81,7 +74,7 @@ export default function TimerInput({ onSetDuration }) {
               key={label}
               type="button"
               onClick={() => handlePreset(ms)}
-              className="cursor-pointer rounded-lg border border-mono-200 px-3 py-2 text-sm font-medium text-mono-700 transition-all hover:border-mono-400 hover:text-mono-900 active:scale-[0.97] dark:border-mono-700 dark:text-mono-300 dark:hover:border-mono-500 dark:hover:text-mono-100"
+              className="cursor-pointer select-none rounded-lg border border-mono-300 bg-transparent px-3 py-3 text-sm font-medium tracking-wide text-mono-700 transition-all duration-200 hover:border-mono-600 hover:text-mono-900 active:scale-[0.97] dark:border-mono-600 dark:text-mono-300 dark:hover:border-mono-400 dark:hover:text-mono-100"
             >
               {label}
             </button>
@@ -90,42 +83,39 @@ export default function TimerInput({ onSetDuration }) {
       )}
 
       {mode === 'input' && (
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex items-center justify-center gap-1.5">
           <input
             type="number"
             min={0}
             max={99}
             value={hh}
             onChange={(e) => updateAndSubmit(Number(e.target.value) || 0, mm, ss)}
-            className="w-16 rounded-lg border border-mono-200 bg-transparent px-3 py-2 text-center text-lg font-mono font-light text-mono-800 outline-none transition-all focus:border-mono-900 dark:border-mono-700 dark:text-mono-200 dark:focus:border-mono-400"
-            placeholder="00"
+            className="w-16 rounded-lg border border-mono-300 bg-transparent px-3 py-3 text-center font-mono text-lg font-light tracking-tight text-mono-800 outline-none transition-all duration-200 focus:border-mono-900 focus:ring-1 focus:ring-mono-900/20 dark:border-mono-600 dark:text-mono-200 dark:focus:border-mono-400 dark:focus:ring-mono-400/20"
           />
-          <span className="text-lg text-mono-400 dark:text-mono-500">h</span>
+          <span className="text-sm font-medium text-mono-400 dark:text-mono-500">h</span>
           <input
             type="number"
             min={0}
             max={59}
             value={mm}
             onChange={(e) => updateAndSubmit(hh, Number(e.target.value) || 0, ss)}
-            className="w-16 rounded-lg border border-mono-200 bg-transparent px-3 py-2 text-center text-lg font-mono font-light text-mono-800 outline-none transition-all focus:border-mono-900 dark:border-mono-700 dark:text-mono-200 dark:focus:border-mono-400"
-            placeholder="00"
+            className="w-16 rounded-lg border border-mono-300 bg-transparent px-3 py-3 text-center font-mono text-lg font-light tracking-tight text-mono-800 outline-none transition-all duration-200 focus:border-mono-900 focus:ring-1 focus:ring-mono-900/20 dark:border-mono-600 dark:text-mono-200 dark:focus:border-mono-400 dark:focus:ring-mono-400/20"
           />
-          <span className="text-lg text-mono-400 dark:text-mono-500">m</span>
+          <span className="text-sm font-medium text-mono-400 dark:text-mono-500">m</span>
           <input
             type="number"
             min={0}
             max={59}
             value={ss}
             onChange={(e) => updateAndSubmit(hh, mm, Number(e.target.value) || 0)}
-            className="w-16 rounded-lg border border-mono-200 bg-transparent px-3 py-2 text-center text-lg font-mono font-light text-mono-800 outline-none transition-all focus:border-mono-900 dark:border-mono-700 dark:text-mono-200 dark:focus:border-mono-400"
-            placeholder="00"
+            className="w-16 rounded-lg border border-mono-300 bg-transparent px-3 py-3 text-center font-mono text-lg font-light tracking-tight text-mono-800 outline-none transition-all duration-200 focus:border-mono-900 focus:ring-1 focus:ring-mono-900/20 dark:border-mono-600 dark:text-mono-200 dark:focus:border-mono-400 dark:focus:ring-mono-400/20"
           />
-          <span className="text-lg text-mono-400 dark:text-mono-500">s</span>
+          <span className="text-sm font-medium text-mono-400 dark:text-mono-500">s</span>
         </div>
       )}
 
       {mode === 'picker' && (
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex items-center justify-center gap-4">
           <PickerColumn value={hh} min={0} max={99} label="h" onChange={(v) => updateAndSubmit(v, mm, ss)} />
           <PickerColumn value={mm} min={0} max={59} label="m" onChange={(v) => updateAndSubmit(hh, v, ss)} />
           <PickerColumn value={ss} min={0} max={59} label="s" onChange={(v) => updateAndSubmit(hh, mm, v)} />
@@ -136,30 +126,30 @@ export default function TimerInput({ onSetDuration }) {
 }
 
 function PickerColumn({ value, min, max, label, onChange }) {
-  const handleUp = () => onChange((value + 1 > max ? min : value + 1))
-  const handleDown = () => onChange((value - 1 < min ? max : value - 1))
+  const handleUp = () => onChange(value + 1 > max ? min : value + 1)
+  const handleDown = () => onChange(value - 1 < min ? max : value - 1)
 
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex flex-col items-center gap-1 select-none">
       <button
         type="button"
         onClick={handleUp}
-        className="cursor-pointer rounded-md p-1 text-mono-400 transition-colors hover:bg-mono-100 hover:text-mono-700 dark:hover:bg-mono-800 dark:hover:text-mono-300"
+        className="cursor-pointer rounded-md p-1.5 text-mono-300 transition-colors hover:bg-mono-100 hover:text-mono-600 dark:hover:bg-mono-800 dark:hover:text-mono-300"
       >
-        <CaretUp size={20} weight="bold" />
+        <CaretUp size={22} weight="bold" />
       </button>
       <div className="flex flex-col items-center">
-        <span className="w-14 rounded-lg border border-mono-200 bg-transparent py-1.5 text-center text-xl font-mono font-light text-mono-800 dark:border-mono-700 dark:text-mono-200">
+        <span className="w-16 rounded-lg border border-mono-300 bg-transparent py-2 text-center font-mono text-xl font-light tracking-tight text-mono-800 dark:border-mono-600 dark:text-mono-200">
           {String(value).padStart(2, '0')}
         </span>
-        <span className="mt-0.5 text-xs text-mono-400 dark:text-mono-500">{label}</span>
+        <span className="mt-1 text-xs font-medium text-mono-400 dark:text-mono-500">{label}</span>
       </div>
       <button
         type="button"
         onClick={handleDown}
-        className="cursor-pointer rounded-md p-1 text-mono-400 transition-colors hover:bg-mono-100 hover:text-mono-700 dark:hover:bg-mono-800 dark:hover:text-mono-300"
+        className="cursor-pointer rounded-md p-1.5 text-mono-300 transition-colors hover:bg-mono-100 hover:text-mono-600 dark:hover:bg-mono-800 dark:hover:text-mono-300"
       >
-        <CaretDown size={20} weight="bold" />
+        <CaretDown size={22} weight="bold" />
       </button>
     </div>
   )

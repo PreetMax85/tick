@@ -8,13 +8,16 @@ function App() {
   const [tab, setTab] = useState('stopwatch')
 
   return (
-    <div className="flex min-h-dvh flex-col items-center bg-mono-0 text-mono-900 transition-colors dark:bg-mono-900 dark:text-mono-0">
-      <header className="flex w-full max-w-lg items-center justify-between px-4 pt-4 sm:pt-6">
+    <div className="flex min-h-dvh flex-col items-center bg-mono-0 transition-colors dark:bg-mono-900">
+      <header className="flex w-full max-w-lg items-center justify-between px-4 pt-5 sm:pt-6">
         <div className="w-9" />
         <TabSwitcher active={tab} onChange={setTab} />
         <ThemeToggle />
       </header>
-      <main className="flex flex-1 items-center justify-center px-4 pb-12" key={tab}>
+      <div className="w-full max-w-lg px-4 pt-3 pb-0">
+        <hr className="border-mono-200 dark:border-mono-800" />
+      </div>
+      <main className="flex flex-1 items-center justify-center px-4 pb-16" key={tab}>
         {tab === 'stopwatch' ? <StopwatchView /> : <TimerView />}
       </main>
     </div>

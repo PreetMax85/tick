@@ -9,28 +9,22 @@ export default function TimeDisplay({ time, alert: isAlerting }) {
 
   return (
     <div
-      className={`select-none font-mono tracking-tighter transition-all duration-100 ${
-        isAlerting ? 'animate-pulse' : ''
-      }`}
+      className={`select-none font-mono ${isAlerting ? 'animate-[flash-invert_2s_ease-out] dark:animate-[flash-invert-dark_2s_ease-out]' : ''}`}
       style={{ fontVariantNumeric: 'tabular-nums' }}
     >
-      <span
-        className={`text-6xl font-light leading-none sm:text-7xl md:text-8xl ${
-          isAlerting
-            ? 'text-mono-900 dark:text-mono-0'
-            : 'text-mono-800 dark:text-mono-100'
-        }`}
-      >
+      <span className="text-7xl font-extralight leading-none tracking-[-0.04em] sm:text-8xl md:text-9xl md:tracking-[-0.05em] text-mono-900 dark:text-mono-0">
         {hours > 0 ? (
           <>
             <span>{pad(hours)}</span>
-            <span className="mx-1 text-mono-300 dark:text-mono-600">:</span>
+            <span className="mx-0.5 text-mono-300 dark:text-mono-600 font-thin">:</span>
           </>
         ) : null}
         <span>{pad(minutes)}</span>
-        <span className="mx-1 text-mono-300 dark:text-mono-600">:</span>
+        <span className="mx-0.5 text-mono-300 dark:text-mono-600 font-thin">:</span>
         <span>{pad(seconds)}</span>
-        <span className="text-4xl text-mono-400 dark:text-mono-500">.{pad(centiseconds)}</span>
+        <span className="align-[0.1em] text-[0.4em] text-mono-400 dark:text-mono-500 font-light tracking-normal">
+          .{pad(centiseconds)}
+        </span>
       </span>
     </div>
   )
