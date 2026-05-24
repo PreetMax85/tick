@@ -9,16 +9,15 @@ export default function TimerView() {
   return (
     <div className="flex flex-col items-center gap-8">
       <TimeDisplay time={time} alert={alert} />
-      {status === 'idle' ? (
+      {(status === 'idle' || status === 'finished') && (
         <TimerInput onSetDuration={setTimerDuration} />
-      ) : (
-        <Controls
-          status={status}
-          onStart={start}
-          onPause={pause}
-          onReset={reset}
-        />
       )}
+      <Controls
+        status={status}
+        onStart={start}
+        onPause={pause}
+        onReset={reset}
+      />
     </div>
   )
 }
